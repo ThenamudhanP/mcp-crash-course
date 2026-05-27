@@ -1,48 +1,44 @@
-# MCP Crash Course for Python Developers
+# Model Context Protocol (MCP) - Groq & Docker Implementation
 
-The Model Context Protocol (MCP) is a powerful framework that enables developers to build AI applications with large language models (LLMs) by providing a standardized way to connect models with external data sources and tools. This crash course will guide you through the fundamentals of MCP, from understanding its core concepts to implementing servers and clients that leverage prompts, resources, and tools.
+This repository contains my completed implementation of the Model Context Protocol (MCP) architecture. I have significantly modified the original course structure to bypass paid OpenAI dependencies, opting instead for a fully free, high-speed open-source integration using Groq, and containerized the final server environment using Docker.
 
-## Table of Contents
+## 🚀 Key Engineering Modifications
 
-1. [Introduction and Context](./1-introduction-and-context/README.md)
-2. [Understanding MCP](./2-understanding-mcp/README.md)
-3. [Simple Server Setup with Python SDK](./3-simple-server-setup/README.md)
-4. [OpenAI Integration](./4-openai-integration/README.md)
-5. [MCP vs Function Calling](./5-mcp-vs-function-calling/README.md)
-6. [Running with Docker](./6-run-with-docker/README.md)
-7. [Lifecycle Management](./7-lifecycle-management/README.md)
+* **Groq API Integration:** Swapped the standard OpenAI API dependencies for Groq's lightning-fast cloud engine.
+* **Open-Source Tool Calling:** Configured the application to utilize Meta's `llama-3.3-70b-versatile` model for highly accurate, free function/tool calling.
+* **Environment Variables:** Refactored client scripts to dynamically pull custom API keys and transport methods (SSE vs. Stdio) from secure `.env` files.
+* **Docker Containerization:** Packaged the local Python MCP server into a standardized Docker container, mapping local port 8050 to allow seamless external client connections.
 
-## Setting Up Your Development Environment
+## 📂 Repository Structure
 
-Let's start by setting up our environment. The MCP Python SDK provides everything we need to build both servers and clients.
+* **`3-simple-server-setup/`**: A foundational local MCP server utilizing standard input/output (`stdio`) to host a functional calculator tool.
+* **`4-openai-integration/`**: The modified client application that connects Groq's Llama 3.3 model to a local Python server, allowing the LLM to read local JSON databases.
+* **`5-mcp-vs-function-calling/`**: A comparative script demonstrating traditional, manual LLM function-calling vs. the streamlined MCP approach.
+* **`6-run-with-docker/`**: The complete, containerized production environment. Includes the `Dockerfile` and SSE transport configurations.
 
-```bash
-# Using uv (recommended)
-uv pip install -r requirements.txt
+## 🛠️ How to Run Locally
 
-# Or using pip
+### 1. Environment Setup
+Create a `.env` file in the root directory and add your free Groq API key:
+\`\`\`text
+GROQ_API_KEY=your_api_key_here
+TRANSPORT=stdio
+\`\`\`
+
+### 2. Install Dependencies
+Ensure you have Python 3.11+ installed, then run:
+\`\`\`bash
 pip install -r requirements.txt
-```
+\`\`\`
 
-The MCP CLI tools provide helpful utilities for development and testing:
+### 3. Running the Dockerized Server (Chapter 6)
+Ensure Docker Desktop is running on your machine, then execute:
+\`\`\`bash
+# Build the container
+docker build -t mcp-server .
 
-```bash
-# Test a server with the MCP Inspector
-mcp dev server.py
+# Run the container on port 8050
+docker run -p 8050:8050 mcp-server
+\`\`\`
 
-# Install a server in Claude Desktop
-mcp install server.py
-
-# Run a server directly
-mcp run server.py
-```
-
-## Resources and Next Steps
-
-Key resources for deepening your MCP knowledge:
-
-- [Model Context Protocol documentation](https://modelcontextprotocol.io)
-- [Model Context Protocol specification](https://spec.modelcontextprotocol.io)
-- [Python SDK GitHub repository](https://github.com/modelcontextprotocol/python-sdk)
-- [Officially supported servers](https://github.com/modelcontextprotocol/servers)
-- [MCP Core Architecture](https://modelcontextprotocol.io/docs/concepts/architecture)
+Once the server is live, run `python client.py` in a separate terminal to test the AI's ability to call the containerized tools.
